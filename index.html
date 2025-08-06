@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room Solat - Game Pendidikan Islam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .room-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .door {
+            transition: all 0.5s ease;
+        }
+        
+        .door.open {
+            transform: rotateY(-90deg);
+            transform-origin: left;
+        }
+        
+        .question-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 2px solid #10b981;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+        
+        .islamic-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, #10b981 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, #059669 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+        
+        .bounce {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+        }
+        
+        .celebration {
+            animation: celebration 0.6s ease-in-out;
+        }
+        
+        @keyframes celebration {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="room-bg islamic-pattern">
+    <!-- Header -->
+    <div class="bg-green-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">🕌 Escape Room Solat</h1>
+            <div class="flex items-center space-x-4">
+                <div class="text-sm">Peringkat: <span id="currentLevel" class="font-bold">1</span>/4</div>
+                <div class="w-32 bg-green-800 rounded-full h-3">
+                    <div id="progressBar" class="progress-bar h-3 rounded-full transition-all duration-500" style="width: 25%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div class="container mx-auto p-4">
+        <!-- Level 1: Bacaan Wajib dalam Solat -->
+        <div id="level1" class="level-container">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-white mb-2">🚪 Peringkat 1: Bacaan Wajib dalam Solat</h2>
+                <p class="text-green-100">Jawab 3 soalan untuk membuka pintu ke peringkat seterusnya!</p>
+                <div class="text-white mt-2">Soalan <span id="level1-progress">1</span>/3</div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="question-card rounded-xl p-6 shadow-2xl">
+                    <!-- Question 1 -->
+                    <div id="level1-q1" class="question-block">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 1:</h3>
+                        <p class="text-gray-700 mb-6">Antara bacaan berikut, yang manakah WAJIB dibaca dalam setiap rakaat solat?</p>
+                        
+                        <div class="space-y-3" id="level1-q1-answers">
+                            <button onclick="checkAnswer(1, 1, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Doa Iftitah
+                            </button>
+                            <button onclick="checkAnswer(1, 1, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Surah Al-Fatihah
+                            </button>
+                            <button onclick="checkAnswer(1, 1, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Doa Qunut
+                            </button>
+                            <button onclick="checkAnswer(1, 1, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Tasbih
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div id="level1-q2" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 2:</h3>
+                        <p class="text-gray-700 mb-6">Apakah yang dimaksudkan dengan Takbiratul Ihram?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(1, 2, 'A', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Takbir pertama untuk memulakan solat
+                            </button>
+                            <button onclick="checkAnswer(1, 2, 'B', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Takbir ketika rukuk
+                            </button>
+                            <button onclick="checkAnswer(1, 2, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Takbir ketika sujud
+                            </button>
+                            <button onclick="checkAnswer(1, 2, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Takbir ketika berdiri
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div id="level1-q3" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 3:</h3>
+                        <p class="text-gray-700 mb-6">Bilakah kita membaca Tahiyyat dalam solat?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(1, 3, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Ketika berdiri
+                            </button>
+                            <button onclick="checkAnswer(1, 3, 'B', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Ketika rukuk
+                            </button>
+                            <button onclick="checkAnswer(1, 3, 'C', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Ketika duduk tahiyyat
+                            </button>
+                            <button onclick="checkAnswer(1, 3, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Ketika sujud
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div id="door1" class="door inline-block bg-amber-600 w-32 h-48 rounded-lg shadow-2xl relative">
+                        <div class="absolute inset-2 bg-amber-700 rounded-lg"></div>
+                        <div class="absolute top-1/2 right-4 w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs">🔒</div>
+                    </div>
+                    <p class="text-white mt-4">Pintu Peringkat 1</p>
+                    <div class="mt-2 text-green-200">
+                        <span id="level1-stars">⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level 2: Bacaan Sunat dalam Solat -->
+        <div id="level2" class="level-container hidden">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-white mb-2">🚪 Peringkat 2: Bacaan Sunat dalam Solat</h2>
+                <p class="text-green-100">Jawab 3 soalan untuk membuka pintu ke peringkat seterusnya!</p>
+                <div class="text-white mt-2">Soalan <span id="level2-progress">1</span>/3</div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="question-card rounded-xl p-6 shadow-2xl">
+                    <!-- Question 1 -->
+                    <div id="level2-q1" class="question-block">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 1:</h3>
+                        <p class="text-gray-700 mb-6">Manakah antara bacaan berikut yang SUNAT dibaca selepas Al-Fatihah?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(2, 1, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Takbiratul Ihram
+                            </button>
+                            <button onclick="checkAnswer(2, 1, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Surah atau ayat Al-Quran
+                            </button>
+                            <button onclick="checkAnswer(2, 1, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Tahiyyat
+                            </button>
+                            <button onclick="checkAnswer(2, 1, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Salam
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div id="level2-q2" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 2:</h3>
+                        <p class="text-gray-700 mb-6">Apakah bacaan sunat yang dibaca sebelum Al-Fatihah?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(2, 2, 'A', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Doa Iftitah
+                            </button>
+                            <button onclick="checkAnswer(2, 2, 'B', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Doa Qunut
+                            </button>
+                            <button onclick="checkAnswer(2, 2, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Tahiyyat
+                            </button>
+                            <button onclick="checkAnswer(2, 2, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Tasbih
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div id="level2-q3" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 3:</h3>
+                        <p class="text-gray-700 mb-6">Apakah bacaan ketika rukuk?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(2, 3, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Subhanallahi wa bihamdihi
+                            </button>
+                            <button onclick="checkAnswer(2, 3, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Subhana rabbiyal azim
+                            </button>
+                            <button onclick="checkAnswer(2, 3, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Subhana rabbiyal a'la
+                            </button>
+                            <button onclick="checkAnswer(2, 3, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Rabbighfirli
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div id="door2" class="door inline-block bg-blue-600 w-32 h-48 rounded-lg shadow-2xl relative">
+                        <div class="absolute inset-2 bg-blue-700 rounded-lg"></div>
+                        <div class="absolute top-1/2 right-4 w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs">🔒</div>
+                    </div>
+                    <p class="text-white mt-4">Pintu Peringkat 2</p>
+                    <div class="mt-2 text-green-200">
+                        <span id="level2-stars">⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level 3: Rukun Solat -->
+        <div id="level3" class="level-container hidden">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-white mb-2">🚪 Peringkat 3: Rukun Solat</h2>
+                <p class="text-green-100">Jawab 3 soalan untuk membuka pintu ke peringkat seterusnya!</p>
+                <div class="text-white mt-2">Soalan <span id="level3-progress">1</span>/3</div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="question-card rounded-xl p-6 shadow-2xl">
+                    <!-- Question 1 -->
+                    <div id="level3-q1" class="question-block">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 1:</h3>
+                        <p class="text-gray-700 mb-6">Berapakah jumlah rukun solat yang perlu dilakukan?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(3, 1, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) 12 rukun
+                            </button>
+                            <button onclick="checkAnswer(3, 1, 'B', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) 15 rukun
+                            </button>
+                            <button onclick="checkAnswer(3, 1, 'C', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) 13 rukun
+                            </button>
+                            <button onclick="checkAnswer(3, 1, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) 10 rukun
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div id="level3-q2" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 2:</h3>
+                        <p class="text-gray-700 mb-6">Manakah antara berikut yang merupakan rukun solat?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(3, 2, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Doa Iftitah
+                            </button>
+                            <button onclick="checkAnswer(3, 2, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Takbiratul Ihram
+                            </button>
+                            <button onclick="checkAnswer(3, 2, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Doa Qunut
+                            </button>
+                            <button onclick="checkAnswer(3, 2, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Tasbih selepas solat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div id="level3-q3" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 3:</h3>
+                        <p class="text-gray-700 mb-6">Apakah yang berlaku jika kita tertinggal salah satu rukun solat?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(3, 3, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Solat masih sah
+                            </button>
+                            <button onclick="checkAnswer(3, 3, 'B', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Perlu sujud sahwi sahaja
+                            </button>
+                            <button onclick="checkAnswer(3, 3, 'C', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Solat menjadi batal
+                            </button>
+                            <button onclick="checkAnswer(3, 3, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Tidak mengapa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div id="door3" class="door inline-block bg-purple-600 w-32 h-48 rounded-lg shadow-2xl relative">
+                        <div class="absolute inset-2 bg-purple-700 rounded-lg"></div>
+                        <div class="absolute top-1/2 right-4 w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs">🔒</div>
+                    </div>
+                    <p class="text-white mt-4">Pintu Peringkat 3</p>
+                    <div class="mt-2 text-green-200">
+                        <span id="level3-stars">⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level 4: Pergerakan dalam Solat -->
+        <div id="level4" class="level-container hidden">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-white mb-2">🚪 Peringkat 4: Pergerakan dalam Solat</h2>
+                <p class="text-green-100">Jawab 3 soalan terakhir untuk menyelesaikan permainan!</p>
+                <div class="text-white mt-2">Soalan <span id="level4-progress">1</span>/3</div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="question-card rounded-xl p-6 shadow-2xl">
+                    <!-- Question 1 -->
+                    <div id="level4-q1" class="question-block">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 1:</h3>
+                        <p class="text-gray-700 mb-6">Apakah urutan pergerakan yang betul dalam satu rakaat solat?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(4, 1, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Berdiri → Rukuk → Sujud → Duduk
+                            </button>
+                            <button onclick="checkAnswer(4, 1, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Berdiri → Rukuk → I'tidal → Sujud → Duduk antara dua sujud → Sujud
+                            </button>
+                            <button onclick="checkAnswer(4, 1, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Berdiri → Sujud → Rukuk → Duduk
+                            </button>
+                            <button onclick="checkAnswer(4, 1, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Rukuk → Berdiri → Sujud → Duduk
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 2 -->
+                    <div id="level4-q2" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 2:</h3>
+                        <p class="text-gray-700 mb-6">Apakah yang dimaksudkan dengan I'tidal?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(4, 2, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) Duduk selepas sujud
+                            </button>
+                            <button onclick="checkAnswer(4, 2, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) Berdiri selepas rukuk
+                            </button>
+                            <button onclick="checkAnswer(4, 2, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) Rukuk dengan sempurna
+                            </button>
+                            <button onclick="checkAnswer(4, 2, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) Sujud dengan betul
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Question 3 -->
+                    <div id="level4-q3" class="question-block hidden">
+                        <h3 class="text-xl font-semibold text-green-800 mb-4">📖 Soalan 3:</h3>
+                        <p class="text-gray-700 mb-6">Berapa kali kita sujud dalam satu rakaat solat?</p>
+                        
+                        <div class="space-y-3">
+                            <button onclick="checkAnswer(4, 3, 'A', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                A) 1 kali
+                            </button>
+                            <button onclick="checkAnswer(4, 3, 'B', 'correct')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                B) 2 kali
+                            </button>
+                            <button onclick="checkAnswer(4, 3, 'C', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                C) 3 kali
+                            </button>
+                            <button onclick="checkAnswer(4, 3, 'D', 'wrong')" class="w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all">
+                                D) 4 kali
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div id="door4" class="door inline-block bg-emerald-600 w-32 h-48 rounded-lg shadow-2xl relative">
+                        <div class="absolute inset-2 bg-emerald-700 rounded-lg"></div>
+                        <div class="absolute top-1/2 right-4 w-3 h-3 bg-yellow-400 rounded-full"></div>
+                        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs">🔒</div>
+                    </div>
+                    <p class="text-white mt-4">Pintu Terakhir</p>
+                    <div class="mt-2 text-green-200">
+                        <span id="level4-stars">⭐⭐⭐</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="victory" class="level-container hidden text-center">
+            <div class="question-card rounded-xl p-8 shadow-2xl max-w-2xl mx-auto">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-4xl font-bold text-green-800 mb-4">Tahniah!</h2>
+                <p class="text-xl text-gray-700 mb-6">Anda telah berjaya menyelesaikan semua 4 peringkat!</p>
+                <p class="text-lg text-gray-600 mb-8">Anda telah menguasai ilmu tentang solat dengan cemerlang! 🌟</p>
+                
+                <div class="bg-green-100 p-6 rounded-lg mb-6">
+                    <h3 class="text-lg font-semibold text-green-800 mb-3">Apa yang anda telah pelajari:</h3>
+                    <ul class="text-left text-green-700 space-y-2">
+                        <li>✅ Bacaan wajib dalam solat (Al-Fatihah)</li>
+                        <li>✅ Bacaan sunat dalam solat (Surah/ayat Al-Quran)</li>
+                        <li>✅ Jumlah rukun solat (13 rukun)</li>
+                        <li>✅ Urutan pergerakan dalam solat</li>
+                    </ul>
+                </div>
+                
+                <button onclick="restartGame()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold transition-all glow">
+                    🔄 Main Semula
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 max-w-sm mx-4 text-center">
+            <div id="feedbackIcon" class="text-4xl mb-3"></div>
+            <div id="feedbackText" class="text-lg font-semibold mb-4"></div>
+            <button onclick="closeFeedback()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg">
+                OK
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let currentQuestion = 1;
+        let gameCompleted = false;
+        let wrongAttempts = {}; // Track wrong attempts per question
+        let completedQuestions = {}; // Track completed questions per level
+
+        // Initialize tracking objects
+        for (let level = 1; level <= 4; level++) {
+            completedQuestions[level] = 0;
+            for (let question = 1; question <= 3; question++) {
+                wrongAttempts[`${level}-${question}`] = 0;
+            }
+        }
+
+        // Sound effects using Web Audio API
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            let frequency;
+            
+            switch(type) {
+                case 'correct':
+                    frequency = 800;
+                    break;
+                case 'wrong':
+                    frequency = 300;
+                    break;
+                case 'levelUp':
+                    frequency = 1000;
+                    break;
+                case 'victory':
+                    frequency = 1200;
+                    break;
+                default:
+                    frequency = 500;
+            }
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function showFeedback(isCorrect, message) {
+            const modal = document.getElementById('feedbackModal');
+            const icon = document.getElementById('feedbackIcon');
+            const text = document.getElementById('feedbackText');
+            
+            if (isCorrect) {
+                icon.textContent = '✅';
+                text.textContent = 'Betul! ' + message;
+                text.className = 'text-lg font-semibold mb-4 text-green-600';
+                playSound('correct');
+            } else {
+                icon.textContent = '❌';
+                text.textContent = 'Salah! ' + message;
+                text.className = 'text-lg font-semibold mb-4 text-red-600';
+                playSound('wrong');
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFeedback() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+            document.getElementById('feedbackModal').classList.remove('flex');
+        }
+
+        function checkAnswer(level, question, choice, result) {
+            const questionKey = `${level}-${question}`;
+            const button = event.target;
+            
+            if (result === 'correct') {
+                // Change button to green
+                button.className = 'w-full p-3 text-left bg-green-100 hover:bg-green-200 rounded-lg border-2 border-green-300 transition-all';
+                
+                // Disable all buttons for this question
+                const questionBlock = document.getElementById(`level${level}-q${question}`);
+                const buttons = questionBlock.querySelectorAll('button');
+                buttons.forEach(btn => btn.disabled = true);
+                
+                let message = getCorrectMessage(level, question);
+                showFeedback(true, message);
+                
+                setTimeout(() => {
+                    closeFeedback();
+                    completedQuestions[level]++;
+                    updateStars(level, completedQuestions[level]);
+                    
+                    if (completedQuestions[level] < 3) {
+                        // Move to next question in same level
+                        setTimeout(() => {
+                            nextQuestion(level);
+                        }, 1000);
+                    } else {
+                        // All questions completed, open door
+                        setTimeout(() => {
+                            openDoor(level);
+                            if (level < 4) {
+                                setTimeout(() => {
+                                    nextLevel();
+                                }, 1500);
+                            } else {
+                                setTimeout(() => {
+                                    showVictory();
+                                }, 1500);
+                            }
+                        }, 1000);
+                    }
+                }, 2000);
+                
+            } else {
+                wrongAttempts[questionKey]++;
+                
+                if (wrongAttempts[questionKey] >= 2) {
+                    // Show correct answer after 2 wrong attempts
+                    let correctMessage = getCorrectAnswerReveal(level, question);
+                    showFeedback(false, correctMessage);
+                    
+                    // Highlight correct answer
+                    setTimeout(() => {
+                        const questionBlock = document.getElementById(`level${level}-q${question}`);
+                        const buttons = questionBlock.querySelectorAll('button');
+                        buttons.forEach(btn => {
+                            if (btn.onclick.toString().includes("'correct'")) {
+                                btn.className = 'w-full p-3 text-left bg-green-100 hover:bg-green-200 rounded-lg border-2 border-green-300 transition-all';
+                            }
+                            btn.disabled = true;
+                        });
+                    }, 2000);
+                    
+                    setTimeout(() => {
+                        closeFeedback();
+                        completedQuestions[level]++;
+                        updateStars(level, completedQuestions[level]);
+                        
+                        if (completedQuestions[level] < 3) {
+                            setTimeout(() => {
+                                nextQuestion(level);
+                            }, 1000);
+                        } else {
+                            setTimeout(() => {
+                                openDoor(level);
+                                if (level < 4) {
+                                    setTimeout(() => {
+                                        nextLevel();
+                                    }, 1500);
+                                } else {
+                                    setTimeout(() => {
+                                        showVictory();
+                                    }, 1500);
+                                }
+                            }, 1000);
+                        }
+                    }, 3000);
+                } else {
+                    // First wrong attempt - just show try again message
+                    let message = getWrongMessage(level, question);
+                    showFeedback(false, message);
+                }
+            }
+        }
+
+        function getCorrectMessage(level, question) {
+            const messages = {
+                '1-1': 'Al-Fatihah adalah bacaan wajib dalam setiap rakaat!',
+                '1-2': 'Takbiratul Ihram memulakan solat!',
+                '1-3': 'Tahiyyat dibaca ketika duduk dalam solat!',
+                '2-1': 'Membaca surah selepas Al-Fatihah adalah sunat!',
+                '2-2': 'Doa Iftitah dibaca sebelum Al-Fatihah!',
+                '2-3': 'Subhana rabbiyal azim dibaca ketika rukuk!',
+                '3-1': 'Solat mempunyai 13 rukun yang mesti dilakukan!',
+                '3-2': 'Takbiratul Ihram adalah rukun solat!',
+                '3-3': 'Jika tertinggal rukun, solat menjadi batal!',
+                '4-1': 'Urutan pergerakan solat yang betul!',
+                '4-2': 'I\'tidal adalah berdiri selepas rukuk!',
+                '4-3': 'Dalam satu rakaat, kita sujud 2 kali!'
+            };
+            return messages[`${level}-${question}`] || 'Jawapan betul!';
+        }
+
+        function getWrongMessage(level, question) {
+            return 'Cuba lagi! Anda ada satu lagi peluang.';
+        }
+
+        function getCorrectAnswerReveal(level, question) {
+            const reveals = {
+                '1-1': 'Jawapan betul ialah B) Surah Al-Fatihah',
+                '1-2': 'Jawapan betul ialah A) Takbir pertama untuk memulakan solat',
+                '1-3': 'Jawapan betul ialah C) Ketika duduk tahiyyat',
+                '2-1': 'Jawapan betul ialah B) Surah atau ayat Al-Quran',
+                '2-2': 'Jawapan betul ialah A) Doa Iftitah',
+                '2-3': 'Jawapan betul ialah B) Subhana rabbiyal azim',
+                '3-1': 'Jawapan betul ialah C) 13 rukun',
+                '3-2': 'Jawapan betul ialah B) Takbiratul Ihram',
+                '3-3': 'Jawapan betul ialah C) Solat menjadi batal',
+                '4-1': 'Jawapan betul ialah B) Berdiri → Rukuk → I\'tidal → Sujud → Duduk antara dua sujud → Sujud',
+                '4-2': 'Jawapan betul ialah B) Berdiri selepas rukuk',
+                '4-3': 'Jawapan betul ialah B) 2 kali'
+            };
+            return reveals[`${level}-${question}`] || 'Jawapan betul telah ditunjukkan.';
+        }
+
+        function updateStars(level, completed) {
+            const starsElement = document.getElementById(`level${level}-stars`);
+            let stars = '';
+            for (let i = 1; i <= 3; i++) {
+                if (i <= completed) {
+                    stars += '⭐';
+                } else {
+                    stars += '☆';
+                }
+            }
+            starsElement.textContent = stars;
+        }
+
+        function nextQuestion(level) {
+            const currentQ = completedQuestions[level];
+            const nextQ = currentQ + 1;
+            
+            // Hide current question
+            document.getElementById(`level${level}-q${currentQ}`).classList.add('hidden');
+            // Show next question
+            document.getElementById(`level${level}-q${nextQ}`).classList.remove('hidden');
+            // Update progress
+            document.getElementById(`level${level}-progress`).textContent = nextQ;
+        }
+
+        function openDoor(level) {
+            const door = document.getElementById(`door${level}`);
+            door.classList.add('open');
+            door.innerHTML = '<div class="text-4xl">🔓</div>';
+            playSound('levelUp');
+        }
+
+        function nextLevel() {
+            document.getElementById(`level${currentLevel}`).classList.add('hidden');
+            currentLevel++;
+            document.getElementById(`level${currentLevel}`).classList.remove('hidden');
+            document.getElementById('currentLevel').textContent = currentLevel;
+            
+            // Update progress bar
+            const progress = (currentLevel / 4) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showVictory() {
+            document.getElementById(`level${currentLevel}`).classList.add('hidden');
+            document.getElementById('victory').classList.remove('hidden');
+            document.getElementById('victory').classList.add('celebration');
+            playSound('victory');
+            gameCompleted = true;
+        }
+
+        function restartGame() {
+            currentLevel = 1;
+            gameCompleted = false;
+            
+            // Reset tracking objects
+            for (let level = 1; level <= 4; level++) {
+                completedQuestions[level] = 0;
+                for (let question = 1; question <= 3; question++) {
+                    wrongAttempts[`${level}-${question}`] = 0;
+                }
+            }
+            
+            // Hide all levels and victory screen
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`level${i}`).classList.add('hidden');
+                
+                // Reset doors
+                const door = document.getElementById(`door${i}`);
+                door.classList.remove('open');
+                const doorColor = i === 1 ? 'amber' : i === 2 ? 'blue' : i === 3 ? 'purple' : 'emerald';
+                door.innerHTML = `
+                    <div class="absolute inset-2 bg-${doorColor}-700 rounded-lg"></div>
+                    <div class="absolute top-1/2 right-4 w-3 h-3 bg-yellow-400 rounded-full"></div>
+                    <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-white text-xs">🔒</div>
+                `;
+                
+                // Reset questions visibility
+                for (let j = 1; j <= 3; j++) {
+                    const questionBlock = document.getElementById(`level${i}-q${j}`);
+                    if (j === 1) {
+                        questionBlock.classList.remove('hidden');
+                    } else {
+                        questionBlock.classList.add('hidden');
+                    }
+                    
+                    // Reset buttons
+                    const buttons = questionBlock.querySelectorAll('button');
+                    buttons.forEach(btn => {
+                        btn.disabled = false;
+                        btn.className = 'w-full p-3 text-left bg-blue-100 hover:bg-blue-200 rounded-lg border-2 border-blue-300 transition-all';
+                    });
+                }
+                
+                // Reset progress and stars
+                document.getElementById(`level${i}-progress`).textContent = '1';
+                document.getElementById(`level${i}-stars`).textContent = '⭐⭐⭐';
+            }
+            
+            document.getElementById('victory').classList.add('hidden');
+            document.getElementById('level1').classList.remove('hidden');
+            document.getElementById('currentLevel').textContent = '1';
+            document.getElementById('progressBar').style.width = '25%';
+        }
+
+        // Initialize game
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Game Escape Room Solat dimulakan!');
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96a6664fb0a73c59',t:'MTc1NDM5ODAxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
